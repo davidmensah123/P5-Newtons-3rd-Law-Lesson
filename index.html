@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Newton's 3rd Law of Motion & Interaction Pairs</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            scroll-behavior: smooth;
+            background-color: #f8fafc;
+        }
+
+        .gradient-header {
+            background: linear-gradient(135deg, #1e293b 0%, #334155 100%);
+        }
+
+        .card {
+            background: white;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            transition: transform 0.2s ease;
+        }
+
+        .interactive-check:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+
+        /* Simulation Styles */
+        #launch-area {
+            position: relative;
+            height: 400px;
+            background: linear-gradient(to bottom, #0f172a 0%, #334155 100%);
+            border-radius: 0.75rem;
+            overflow: hidden;
+        }
+
+        .rocket-container {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            transition: bottom 3s cubic-bezier(.47,0,.74,.71);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .force-arrow {
+            position: absolute;
+            width: 4px;
+            background-color: white;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .force-arrow::after {
+            content: '';
+            position: absolute;
+            border-left: 8px solid transparent;
+            border-right: 8px solid transparent;
+            left: -6px;
+        }
+
+        /* Action: Gas down */
+        .arrow-action {
+            height: 60px;
+            background-color: #f97316;
+            top: 100%;
+        }
+        .arrow-action::after {
+            border-top: 12px solid #f97316;
+            bottom: -10px;
+        }
+
+        /* Reaction: Rocket up */
+        .arrow-reaction {
+            height: 60px;
+            background-color: #3b82f6;
+            bottom: 100%;
+        }
+        .arrow-reaction::after {
+            border-bottom: 12px solid #3b82f6;
+            top: -10px;
+        }
+
+        .force-label {
+            position: absolute;
+            font-size: 11px;
+            white-space: nowrap;
+            font-weight: bold;
+            text-transform: uppercase;
+            padding: 2px 6px;
+            border-radius: 4px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        /* SVG Animations */
+        @keyframes thrust {
+            0% { transform: translateY(0) scaleY(1); opacity: 0.8; }
+            50% { transform: translateY(5px) scaleY(1.2); opacity: 1; }
+            100% { transform: translateY(0) scaleY(1); opacity: 0.8; }
+        }
+        .thrust-fire {
+            animation: thrust 0.1s infinite;
+            display: none;
+        }
+
+        .stars {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(white 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+        }
+
+        .table-input {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.375rem;
+            transition: all 0.2s;
+        }
+
+        .correct {
+            background-color: #dcfce7 !important;
+            border-color: #22c55e !important;
+        }
+
+        .incorrect {
+            background-color: #fee2e2 !important;
+            border-color: #ef4444 !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800">
+
+    <!-- Header -->
+    <header class="gradient-header text-white py-12 px-6 text-center">
+        <h1 class="text-4xl md:text-5xl font-bold mb-4">Newton's 3rd Law of Motion</h1>
+        <p class="text-xl text-slate-300">Interaction Pairs & Physical Principles</p>
+    </header>
+
+    <main class="max-w-5xl mx-auto px-6 py-12 space-y-16">
+
+        <!-- Starter & Objectives -->
+        <section class="grid md:grid-cols-2 gap-8 items-center">
+            <div class="card p-8">
+                <h2 class="text-2xl font-bold mb-4 text-blue-600 flex items-center">
+                    <svg class="w-6 h-6 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                    Learning Objectives
+                </h2>
+                <ul class="space-y-3 list-disc list-inside text-slate-600">
+                    <li>Describe Newton's 3rd Law of Motion.</li>
+                    <li>Explain the concept of interaction pairs.</li>
+                    <li>Apply the law to real-world scenarios.</li>
+                </ul>
+                <div class="mt-6 pt-6 border-t border-slate-100">
+                    <h3 class="font-semibold text-slate-500 uppercase text-sm tracking-widest mb-2">Keywords</h3>
+                    <div class="flex flex-wrap gap-2">
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">Equal</span>
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">Opposite</span>
+                        <span class="bg-blue-100 text-blue-700 px-3 py-1 rounded-full text-sm font-medium">Interaction Pairs</span>
+                    </div>
+                </div>
+            </div>
+            <div class="flex justify-center">
+                <svg width="200" height="240" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <rect x="60" y="50" width="80" height="120" rx="20" fill="#e2e8f0"/>
+                    <circle cx="100" cy="50" r="40" fill="#cbd5e1"/>
+                    <rect x="75" y="30" width="50" height="35" rx="10" fill="#1e293b"/>
+                    <rect x="50" y="170" width="30" height="50" rx="10" fill="#cbd5e1"/>
+                    <rect x="120" y="170" width="30" height="50" rx="10" fill="#cbd5e1"/>
+                    <rect x="40" y="70" width="20" height="80" rx="10" fill="#cbd5e1"/>
+                    <rect x="140" y="70" width="20" height="80" rx="10" fill="#cbd5e1"/>
+                </svg>
+            </div>
+        </section>
+
+        <!-- The Law Section -->
+        <section class="card p-10 border-l-8 border-blue-500">
+            <h2 class="text-3xl font-bold mb-6">What is the 3rd Law?</h2>
+            <p class="text-xl leading-relaxed mb-8">
+                "To every <span class="font-bold text-blue-600">action</span> force there is an <span class="font-bold text-red-600">equal</span> and <span class="font-bold text-red-600">opposite reaction</span> force."
+            </p>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-slate-50 p-6 rounded-lg">
+                    <h3 class="font-bold text-lg mb-4 text-slate-700 uppercase tracking-wide">4 Features of Interaction Pairs</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start">
+                            <span class="bg-blue-500 text-white rounded-full h-6 w-6 flex items-center justify-center text-xs mt-1 mr-3 flex-shrink-0">1</span>
+                            <span>They are <strong>equal in magnitude</strong>.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-blue-500 text-white rounded-full h-6 w-6 flex items-center justify-center text-xs mt-1 mr-3 flex-shrink-0">2</span>
+                            <span>They act in <strong>opposite directions</strong>.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-blue-500 text-white rounded-full h-6 w-6 flex items-center justify-center text-xs mt-1 mr-3 flex-shrink-0">3</span>
+                            <span>They are the <strong>same type</strong> of force.</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="bg-blue-500 text-white rounded-full h-6 w-6 flex items-center justify-center text-xs mt-1 mr-3 flex-shrink-0">4</span>
+                            <span>They act on <strong>different objects</strong>.</span>
+                        </li>
+                    </ul>
+                </div>
+                <div class="flex flex-col items-center justify-center space-y-4">
+                    <svg width="240" height="120" viewBox="0 0 240 120">
+                        <circle cx="60" cy="60" r="30" fill="#3b82f6" />
+                        <circle cx="180" cy="60" r="30" fill="#ef4444" />
+                        <path d="M90 60 L140 60" stroke="#1e293b" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <path d="M150 60 L100 60" stroke="#1e293b" stroke-width="2" marker-end="url(#arrowhead)"/>
+                        <defs>
+                            <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                                <polygon points="0 0, 10 3.5, 0 7" fill="#1e293b" />
+                            </marker>
+                        </defs>
+                        <text x="35" y="110" font-size="10" font-weight="bold">Object A</text>
+                        <text x="155" y="110" font-size="10" font-weight="bold">Object B</text>
+                    </svg>
+                    <p class="text-xs text-center text-slate-500 italic">Force on A by B = Force on B by A</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Rocket Simulation Section -->
+        <section class="card p-8">
+            <h2 class="text-3xl font-bold mb-6 text-center">Interactive Rocket Simulation</h2>
+            <div class="grid md:grid-cols-3 gap-8 items-start">
+                <div class="space-y-4">
+                    <p class="text-slate-600">Observe how the 3rd Law powers a rocket launch. When you launch, identify the interaction pair:</p>
+                    <div class="p-4 bg-orange-50 border-l-4 border-orange-500 rounded">
+                        <p class="text-sm font-bold text-orange-800 uppercase mb-1">Action Force</p>
+                        <p class="text-sm">The rocket engine pushes exhaust gases <span class="font-bold">downward</span>.</p>
+                    </div>
+                    <div class="p-4 bg-blue-50 border-l-4 border-blue-500 rounded">
+                        <p class="text-sm font-bold text-blue-800 uppercase mb-1">Reaction Force</p>
+                        <p class="text-sm">The exhaust gases push the rocket <span class="font-bold">upward</span> with an equal force.</p>
+                    </div>
+                    <button id="launch-btn" onclick="startLaunch()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-lg shadow-lg transform transition active:scale-95">
+                        Ignition & Launch!
+                    </button>
+                    <button id="reset-launch-btn" onclick="resetLaunch()" class="w-full border border-slate-300 text-slate-500 font-bold py-2 rounded-lg hidden">
+                        Reset Rocket
+                    </button>
+                </div>
+
+                <div class="md:col-span-2">
+                    <div id="launch-area">
+                        <div class="stars"></div>
+                        <div id="rocket-sim" class="rocket-container">
+                            <div class="force-arrow arrow-reaction sim-elements"></div>
+                            <div class="force-label bg-blue-500 text-white mb-2 sim-elements" style="bottom: 160px;">Reaction: Force on Rocket</div>
+                            <svg width="80" height="120" viewBox="0 0 100 150">
+                                <path d="M50 0 L80 120 L20 120 Z" fill="#cbd5e1" />
+                                <rect x="35" y="120" width="30" height="10" fill="#475569" />
+                                <path class="thrust-fire" id="thrust-visual" d="M35 130 Q50 170 65 130 Z" fill="#f97316" />
+                            </svg>
+                            <div class="force-arrow arrow-action sim-elements"></div>
+                            <div class="force-label bg-orange-500 text-white mt-2 sim-elements" style="top: 190px;">Action: Force on Gas</div>
+                        </div>
+                        <div class="absolute bottom-0 w-full h-5 bg-slate-700"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Examples Section -->
+        <section class="space-y-8">
+            <h2 class="text-3xl font-bold text-center">More Examples</h2>
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="card overflow-hidden">
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-4">Walking & Running</h3>
+                        <p class="text-slate-600 mb-6">Interaction pairs are vital for movement.</p>
+                        <div class="bg-blue-50 p-4 rounded-lg mb-4">
+                            <p class="font-semibold text-blue-800">The Action:</p>
+                            <p>The foot pushes <span class="font-bold">backward</span> on the ground.</p>
+                        </div>
+                        <div class="bg-green-50 p-4 rounded-lg">
+                            <p class="font-semibold text-green-800">The Reaction:</p>
+                            <p>The ground pushes <span class="font-bold">forward</span> on the foot with equal force.</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="card overflow-hidden">
+                    <div class="p-8">
+                        <h3 class="text-2xl font-bold mb-4">Balloon Rockets</h3>
+                        <p class="text-slate-600 mb-6">A classic demonstration of thrust.</p>
+                        <div class="space-y-4">
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-slate-200 rounded-full flex items-center justify-center flex-shrink-0">🎈</div>
+                                <div>
+                                    <p class="font-bold">Stationary Balloon</p>
+                                    <p class="text-sm">Forces are balanced internally.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0 text-white font-bold">→</div>
+                                <div>
+                                    <p class="font-bold">Accelerating Balloon</p>
+                                    <p class="text-sm">Balloon pushes air out; air pushes balloon forward.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Interactive Progress Check -->
+        <section class="card p-8" id="progress-check-section">
+            <h2 class="text-2xl font-bold mb-6">Progress Check: Define the Pairs</h2>
+            <p class="mb-6 text-slate-600">Fill in the missing interaction to complete the pair.</p>
+            
+            <div class="overflow-x-auto mb-8">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100">
+                            <th class="p-4 border">Scenario</th>
+                            <th class="p-4 border">Action Force</th>
+                            <th class="p-4 border">Reaction Force</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="p-4 border font-medium">Falling Fruit</td>
+                            <td class="p-4 border">Earth pulls fruit down</td>
+                            <td class="p-4 border">
+                                <input type="text" id="pc-1" class="table-input" placeholder="Fruit pulls...">
+                                <p id="fb-1" class="text-xs mt-1 hidden font-bold"></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border font-medium">Joshua & Wall</td>
+                            <td class="p-4 border">
+                                <input type="text" id="pc-2" class="table-input" placeholder="Joshua pushes...">
+                                <p id="fb-2" class="text-xs mt-1 hidden font-bold"></p>
+                            </td>
+                            <td class="p-4 border">Wall pushes Joshua back</td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border font-medium">Two Magnets (S-S)</td>
+                            <td class="p-4 border">Magnet A repels Magnet B</td>
+                            <td class="p-4 border">
+                                <input type="text" id="pc-3" class="table-input" placeholder="Magnet B repels...">
+                                <p id="fb-3" class="text-xs mt-1 hidden font-bold"></p>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td class="p-4 border font-medium">Charged Objects</td>
+                            <td class="p-4 border">Object A pulls Object B</td>
+                            <td class="p-4 border">
+                                <input type="text" id="pc-4" class="table-input" placeholder="Object B pulls...">
+                                <p id="fb-4" class="text-xs mt-1 hidden font-bold"></p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            
+            <div class="grid md:grid-cols-2 gap-6 mb-8">
+                <div class="p-4 border rounded-lg bg-slate-50 relative">
+                    <h4 class="font-bold mb-2">Challenge 1: Bird Lift</h4>
+                    <p class="text-sm text-slate-600 mb-4">How do birds create lift?</p>
+                    <textarea id="pc-c1" class="w-full p-3 border rounded h-24 mb-2" placeholder="Your explanation..."></textarea>
+                    <div id="fb-c1" class="hidden text-sm bg-white p-3 rounded border border-blue-200 text-blue-800">
+                        <p class="font-bold mb-1">Model Answer:</p>
+                        The bird's wings push air <strong>downward</strong> (Action). The air pushes the wings <strong>upward</strong> (Reaction).
+                    </div>
+                </div>
+                <div class="p-4 border rounded-lg bg-slate-50 relative">
+                    <h4 class="font-bold mb-2">Challenge 2: Car Movement</h4>
+                    <p class="text-sm text-slate-600 mb-4">How does a car get moving?</p>
+                    <textarea id="pc-c2" class="w-full p-3 border rounded h-24 mb-2" placeholder="Your explanation..."></textarea>
+                    <div id="fb-c2" class="hidden text-sm bg-white p-3 rounded border border-blue-200 text-blue-800">
+                        <p class="font-bold mb-1">Model Answer:</p>
+                        Tires push <strong>backward</strong> against road (Action). Road pushes <strong>forward</strong> against tires (Reaction).
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex justify-center">
+                <button onclick="checkProgress()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-10 rounded-full shadow-lg transition transform active:scale-95">
+                    Check My Progress
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="text-center py-10 text-slate-400 text-sm">
+        <p>&copy; 2024 Stematrix.co.uk | Physics Education Module</p>
+    </footer>
+
+    <script>
+        // Rocket Simulation Logic
+        function startLaunch() {
+            const rocket = document.getElementById('rocket-sim');
+            const thrust = document.getElementById('thrust-visual');
+            const launchBtn = document.getElementById('launch-btn');
+            const resetBtn = document.getElementById('reset-launch-btn');
+            const forceElements = document.querySelectorAll('.sim-elements');
+            
+            launchBtn.disabled = true;
+            launchBtn.classList.add('opacity-50', 'cursor-not-allowed');
+            thrust.style.display = 'block';
+            forceElements.forEach(el => el.style.opacity = '1');
+            
+            setTimeout(() => { 
+                rocket.style.bottom = '450px'; 
+                setTimeout(() => resetBtn.classList.remove('hidden'), 3000); 
+            }, 100);
+        }
+
+        function resetLaunch() {
+            const rocket = document.getElementById('rocket-sim');
+            const launchBtn = document.getElementById('launch-btn');
+            const resetBtn = document.getElementById('reset-launch-btn');
+            rocket.style.transition = 'none'; 
+            rocket.style.bottom = '20px';
+            document.getElementById('thrust-visual').style.display = 'none';
+            document.querySelectorAll('.sim-elements').forEach(el => el.style.opacity = '0');
+            resetBtn.classList.add('hidden'); 
+            launchBtn.disabled = false; 
+            launchBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+            void rocket.offsetWidth; 
+            rocket.style.transition = 'bottom 3s cubic-bezier(.47,0,.74,.71)';
+        }
+
+        // Progress Check Logic
+        function checkProgress() {
+            const checks = [
+                { id: 'pc-1', correct: ['fruit pulls earth up', 'fruit pulls up on earth', 'fruit pulls earth'], answer: 'The fruit pulls the Earth up.' },
+                { id: 'pc-2', correct: ['joshua pushes wall', 'joshua pushes against wall', 'joshua pushes the wall'], answer: 'Joshua pushes against the wall.' },
+                { id: 'pc-3', correct: ['magnet b repels magnet a', 'magnet b pushes magnet a', 'repels magnet a'], answer: 'Magnet B repels Magnet A.' },
+                { id: 'pc-4', correct: ['object b pulls object a', 'object b pulls a', 'pulls object a'], answer: 'Object B pulls Object A.' }
+            ];
+
+            checks.forEach((c, idx) => {
+                const el = document.getElementById(c.id);
+                const fb = document.getElementById('fb-' + (idx + 1));
+                const val = el.value.toLowerCase().trim();
+                fb.classList.remove('hidden');
+                
+                const isCorrect = c.correct.some(opt => val.includes(opt));
+                
+                if (isCorrect) {
+                    el.className = 'table-input correct';
+                    fb.textContent = '✓ Correct!';
+                    fb.className = 'text-xs mt-1 font-bold text-green-600';
+                } else {
+                    el.className = 'table-input incorrect';
+                    fb.textContent = 'Expected: ' + c.answer;
+                    fb.className = 'text-xs mt-1 font-bold text-red-600';
+                }
+            });
+
+            document.getElementById('fb-c1').classList.remove('hidden');
+            document.getElementById('fb-c2').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
